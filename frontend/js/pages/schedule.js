@@ -34,6 +34,54 @@ const MORNING_SLOTS = [
 ];
 
 // ------------------------------------------------------------
+// Monta a grade (usada no admin e na home do aluno)
+// ------------------------------------------------------------
+
+export function buildScheduleGrid(schedules) {
+    const sorted = [...schedules].sort((a, b) => {
+        if (a.weekday !== b.weekday) return a.weekday - b.weekday;
+        return a.start_time.localeCompare(b.start_time);
+    });
+
+    const grid = el("div", "schedule-grid");
+
+    Object.entries(DAYS).forEach(([weekday, dayName]) => {
+        const daySchedules = sorted.filter(
+            schedule => Number(schedule.weekday) === Number(weekday)
+        );
+
+        // Não mostrar dias sem aulas
+        if (daySchedules.length === 0) return;
+
+        const dayCard = el("div", "schedule-day");
+        dayCard.appendChild(el("h3", "schedule-day-title", dayName));
+
+        daySchedules.forEach(schedule => {
+            const lesson = el("div", "lesson");
+
+            const time = el(
+                "span",
+                "lesson-time",
+                `${schedule.start_time.slice(0, 5)} - ${schedule.end_time.slice(0, 5)}`
+            );
+
+            const info = el("div", "lesson-info");
+            info.append(
+                el("p", "lesson-subject", schedule.subject_name),
+                el("p", "lesson-teacher", `Professor ${schedule.teacher_name}`)
+            );
+
+            lesson.append(time, info);
+            dayCard.appendChild(lesson);
+        });
+
+        grid.appendChild(dayCard);
+    });
+
+    return grid;
+}
+
+// ------------------------------------------------------------
 // Grade de horários da turma
 // onBack: função chamada pelo botão "Voltar" (volta para a turma)
 // ------------------------------------------------------------
@@ -62,48 +110,7 @@ export async function renderClassSchedule(class_id, onBack) {
             return;
         }
 
-        // Ordenar por dia e horário de início
-        schedules.sort((a, b) => {
-            if (a.weekday !== b.weekday) return a.weekday - b.weekday;
-            return a.start_time.localeCompare(b.start_time);
-        });
-
-        const grid = el("div", "schedule-grid");
-
-        Object.entries(DAYS).forEach(([weekday, dayName]) => {
-            const daySchedules = schedules.filter(
-                schedule => Number(schedule.weekday) === Number(weekday)
-            );
-
-            // Não mostrar dias sem aulas
-            if (daySchedules.length === 0) return;
-
-            const dayCard = el("div", "schedule-day");
-            dayCard.appendChild(el("h3", "schedule-day-title", dayName));
-
-            daySchedules.forEach(schedule => {
-                const lesson = el("div", "lesson");
-
-                const time = el(
-                    "span",
-                    "lesson-time",
-                    `${schedule.start_time.slice(0, 5)} - ${schedule.end_time.slice(0, 5)}`
-                );
-
-                const info = el("div", "lesson-info");
-                info.append(
-                    el("p", "lesson-subject", schedule.subject_name),
-                    el("p", "lesson-teacher", `Professor ${schedule.teacher_name}`)
-                );
-
-                lesson.append(time, info);
-                dayCard.appendChild(lesson);
-            });
-
-            grid.appendChild(dayCard);
-        });
-
-        container.appendChild(grid);
+        container.appendChild(buildScheduleGrid(schedules));
 
     } catch (err) {
         console.error("Erro ao buscar grade:", err);

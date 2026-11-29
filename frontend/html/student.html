@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu painel | Escola</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <div class="app">
+
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-mark">E</span>
+                <h1>Escola</h1>
+                <span class="badge">Aluno</span>
+            </div>
+            <div class="topbar-user">
+                <span id="userName" class="topbar-name"></span>
+                <button id="logout" class="btn ghost">Sair</button>
+            </div>
+        </header>
+
+        <main class="layout single">
+            <div id="cards" class="student-home">
+                <p class="empty-state">Carregando...</p>
+            </div>
+        </main>
+
+    </div>
+
+    <script src="../js/pages/student-home.js" type="module"></script>
+</body>
+</html>

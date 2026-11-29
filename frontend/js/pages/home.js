@@ -1,6 +1,7 @@
 // Ponto de entrada da página admin: liga os botões do menu às seções.
 
 import { closeModals, container, searchInput } from "../utils.js";
+import { requireAuth, logout } from "../api/auth.js";
 import { fetchStudents } from "./students.js";
 import { fetchTeachers } from "./teachers.js";
 import { fetchClasses } from "./classes.js";
@@ -45,6 +46,14 @@ function renderHome() {
     });
 
     searchInput.addEventListener("input", filterItems);
+
+    document.getElementById("logout").addEventListener("click", logout);
+
+    // Abre a primeira seção por padrão
+    document.getElementById(sections[0].buttonId).click();
 }
 
-renderHome();
+// Só renderiza se houver sessão de administrador
+if (requireAuth("admin")) {
+    renderHome();
+}

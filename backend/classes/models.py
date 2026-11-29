@@ -127,4 +127,10 @@ class ClassSchedule(models.Model):
                 ),
                 name="valid_schedule_time"
             ),
+            # Agora um professor pode dar aula em várias turmas, então o banco
+            # precisa impedir que ele esteja em duas ao mesmo tempo.
+            models.UniqueConstraint(
+                fields=["teacher", "weekday", "start_time"],
+                name="unique_teacher_weekday_start"
+            ),
         ]

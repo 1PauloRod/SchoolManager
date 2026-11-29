@@ -61,7 +61,6 @@ function renderStudents(students) {
                 {
                     title: student.name,
                     meta: joinMeta(
-                        `#${student.id}`,
                         student.email,
                         student.class_name,
                         student.status

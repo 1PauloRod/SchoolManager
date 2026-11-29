@@ -39,6 +39,13 @@ class RegisterSerializer(serializers.ModelSerializer):
             "birthday",
             "is_active"
         ]
+        
+    
+    def get_role(self, obj):
+        if obj.is_superuser or obj.is_staff:
+            return "admin"
+        
+        return obj.role
 
     #colocar as outras validacoes
     def validate_email(self, value):

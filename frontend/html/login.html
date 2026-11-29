@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrar | Escola</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="auth-page">
+
+    <main class="auth-card">
+        <div class="brand auth-brand">
+            <span class="brand-mark">E</span>
+            <h1>Escola</h1>
+        </div>
+
+        <h2 class="auth-title">Bem-vindo de volta</h2>
+        <p class="auth-subtitle">Entre com sua conta para continuar.</p>
+
+        <form id="loginForm" class="auth-form" novalidate>
+            <div id="formError" class="alert" role="alert" hidden></div>
+
+            <label class="field">
+                <span class="field-label">E-mail</span>
+                <input class="input" type="email" id="email" autocomplete="email" placeholder="voce@email.com" required>
+            </label>
+
+            <label class="field">
+                <span class="field-label">Senha</span>
+                <input class="input" type="password" id="password" autocomplete="current-password" placeholder="Sua senha" required>
+            </label>
+
+            <button type="submit" id="submit" class="btn primary block">Entrar</button>
+        </form>
+
+        <p class="auth-footer">
+            Ainda não tem conta? <a href="register.html">Cadastre-se</a>
+        </p>
+    </main>
+
+    <script src="../js/pages/login.js" type="module"></script>
+</body>
+</html>
