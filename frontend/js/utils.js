@@ -207,3 +207,31 @@ export function openSelectModal({
 
     return modal;
 }
+
+// ------------------------------------------------------------
+// Paginação
+// ------------------------------------------------------------
+
+// Barra "Anterior / Página X de Y / Próxima". Retorna null se só há uma página.
+export function paginationBar({ page, pageSize, count, hasPrevious, hasNext, onPage }) {
+    if (!hasPrevious && !hasNext) return null;
+
+    const totalPages = pageSize ? Math.max(1, Math.ceil(count / pageSize)) : null;
+
+    const bar = el("div", "pagination");
+
+    const prev = button("‹ Anterior", () => onPage(page - 1));
+    prev.disabled = !hasPrevious;
+
+    const next = button("Próxima ›", () => onPage(page + 1));
+    next.disabled = !hasNext;
+
+    const info = el(
+        "span",
+        "pagination-info",
+        `Página ${page}${totalPages ? ` de ${totalPages}` : ""} · ${count} no total`
+    );
+
+    bar.append(prev, info, next);
+    return bar;
+}

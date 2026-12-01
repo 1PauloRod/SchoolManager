@@ -15,28 +15,40 @@ import {
     joinMeta,
     renderForm
 } from "../utils.js";
+import { createPagedList, pagerFor, emptyMessage } from "../pagedList.js";
 
-export async function fetchTeachers() {
-    try {
-        const teachers = await getTeachers();
-        renderTeachers(teachers);
-    } catch (err) {
-        console.error("Erro ao buscar professor: ", err);
-    }
+const list = createPagedList({
+    getPage: getTeachers,
+    render: renderTeachers,
+    label: "professores"
+});
+
+export const fetchTeachers  = list.load;     // fetchTeachers(página?)
+export const searchTeachers = list.search;   // searchTeachers("termo")
+
+// A API pode devolver uma turma (class_name) ou várias (class_names)
+function classesOf(teacher) {
+    return Array.isArray(teacher.class_names)
+        ? teacher.class_names.join(", ")
+        : teacher.class_name;
 }
 
-function renderTeachers(teachers) {
+function renderTeachers(data, state) {
+    const teachers = data.results;
+
     container.innerHTML = "";
 
     container.appendChild(
         pageHeader(
-            "Professores",
+            `Professores (${data.count})`,
             button("Cadastrar professor", renderAddTeacher, "primary")
         )
     );
 
     if (teachers.length === 0) {
-        container.appendChild(emptyState("Nenhum professor cadastrado."));
+        container.appendChild(emptyState(
+            emptyMessage(state, "Nenhum professor encontrado para", "Nenhum professor cadastrado.")
+        ));
         return;
     }
 
@@ -63,7 +75,7 @@ function renderTeachers(teachers) {
                     meta: joinMeta(
                         teacher.email,
                         teacher.specialty,
-                        teacher.class_name
+                        classesOf(teacher)
                     )
                 },
                 btnUpdate,
@@ -71,6 +83,9 @@ function renderTeachers(teachers) {
             )
         );
     });
+
+    const bar = pagerFor(data, state, fetchTeachers);
+    if (bar) container.appendChild(bar);
 }
 
 function renderAddTeacher() {

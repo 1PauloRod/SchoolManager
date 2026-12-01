@@ -10,11 +10,11 @@ from .services import getSubject, deleteSubject
 
 class SubjectsView(APIView):
     
-    '''def has_permissions(self):
+    def has_permissions(self):
         if self.request.method == 'GET':
             return [IsAuthenticated()]
         
-        return [isAdmin()]'''
+        return [isAdmin()]
     
     def get(self, request):
 
@@ -39,7 +39,7 @@ class SubjectsView(APIView):
         
 class SubjectView(APIView):
     
-    #permission_classes = [isAdmin]
+    permission_classes = [isAdmin]
     
     def get(self, request, subject_id):
         

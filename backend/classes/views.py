@@ -23,10 +23,12 @@ from .service import (
 #from accounts.serializers import UserSerializer
 from students.serializers import StudentSerializer
 from teachers.serializers import TeacherSerializer
+from .pagination import DefaultPagination
+from django.db.models import Q
 
 class RegisterSchoolLevelView(APIView):
     
-    #permission_classes = [isAdmin]
+    permission_classes = [isAdmin]
     
     def get(self, request):
         
@@ -51,19 +53,30 @@ class RegisterSchoolLevelView(APIView):
 
 class ClassesView(APIView):
     
-    '''def has_permissions(self):
+    def has_permissions(self):
         if self.request.method == 'GET':
             return [IsAuthenticated()]
         
-        return [isAdmin()]'''
+        return [isAdmin()]
     
     def get(self, request):
         
-        classes = Class.objects.all()
-        serializer = ClassSerializer(classes, many=True)
+        classes = Class.objects.all().order_by("id")
         
-        return Response(serializer.data,
-                        status=status.HTTP_200_OK)
+        search = request.query_params.get("search")
+        
+        if search:
+            classes = classes.filter(
+                Q(classes__name__icontains='search')
+            )
+            
+        paginator = DefaultPagination()
+        
+        page = paginator.paginate_queryset(classes, request)
+        
+        serializer = ClassSerializer(page, many=True)
+        
+        return paginator.get_paginated_response(serializer.data)
         
     
     def post(self, request): #create Class
@@ -78,7 +91,7 @@ class ClassesView(APIView):
     
 class ClassDetailView(APIView):
     
-    #permission_classes = [isAdmin]
+    permission_classes = [isAdmin]
     
     def get(self, request, class_id):
         
@@ -114,7 +127,7 @@ class ClassDetailView(APIView):
     
 class StudentsRegisterClassView(APIView):
     
-    #permission_classes = [isAdmin]
+    permission_classes = [isAdmin]
     
     def get(self, request, class_id):
         
@@ -164,7 +177,7 @@ class StudentsRegisterClassView(APIView):
            
 class TeachersRegisterClassView(APIView):
     
-    #permission_classes = [isAdmin]
+    permission_classes = [isAdmin]
     
     def get(self, request, class_id):
         
@@ -213,7 +226,7 @@ class TeachersRegisterClassView(APIView):
 
 class SubjectsRegisterClassView(APIView):
     
-    #permission_classes = [isAdmin]
+    permission_classes = [isAdmin]
     
     def get(self, request, class_id):
         
@@ -244,7 +257,7 @@ class SubjectsRegisterClassView(APIView):
 
 class ClassScheduleView(APIView):
     
-    #permission_classes = [isAdmin]
+    permission_classes = [isAdmin]
     
     def get(self, request, class_id):
         

@@ -1,19 +1,22 @@
 import { BASE_URL } from "../api/config.js";
 import { getAuthHeaders } from "../api/config.js";
+import { fetchPage, fetchAllPages } from "./pagination.js";
 
 
-export async function getTeachers(){
+// Uma página de professores: { count, next, previous, results }
+// `search` filtra no backend (?search=...)
+export async function getTeachers(page = 1, { search = "", pageSize } = {}){
 
-    const response = await fetch(`${BASE_URL}/teachers/`, 
-        {
-            method: "GET", 
-            headers: getAuthHeaders()
-        }
-    );
+    const params = new URLSearchParams({ page });
+    if (search)   params.set("search", search);
+    if (pageSize) params.set("page_size", pageSize);
 
-    if (!response.ok) throw Error("Erro ao buscar professor.");
+    return fetchPage(`${BASE_URL}/teachers/?${params}`, "Erro ao buscar professor.");
+}
 
-    return response.json();
+// Todos os professores (percorre todas as páginas), para usar em <select>.
+export async function getAllTeachers(){
+    return fetchAllPages(`${BASE_URL}/teachers/`, "Erro ao buscar professor.");
 }
 
 export async function postTeachers(teacher){

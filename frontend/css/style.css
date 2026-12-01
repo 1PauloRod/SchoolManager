@@ -757,3 +757,27 @@ button:focus-visible,
     .profile-class { font-size: 1.4rem; }
     .topbar-name { display: none; }
 }
+
+/* ---------- Paginação ---------- */
+
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 10px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+}
+
+.pagination-info {
+    color: var(--muted);
+    font-size: .85rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+@media (max-width: 800px) {
+    .pagination { flex-wrap: wrap; justify-content: center; }
+    .pagination-info { order: -1; width: 100%; }
+}

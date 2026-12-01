@@ -5,19 +5,32 @@ from accounts.permissions import isAdmin
 from .serializers import StudentSerializer
 from .models import Student
 from .services import getStudent, deleteStudent
+from .pagination import DefaultPagination
+from django.db.models import Q
 
 class StudentsView(APIView):
     
-    #permission_classes = [isAdmin]
+    permission_classes = [isAdmin]
     
     def get(self, request):
        
-       students = Student.objects.all() 
+       students = Student.objects.all().order_by("id")
        
-       serializer = StudentSerializer(students, many=True)
+       search = request.query_params.get('search')
        
-       return Response(serializer.data, 
-                       status=status.HTTP_200_OK)
+       if search:
+           students = students.filter(
+               Q(student_id__name__icontains=search) |
+               Q(student_id__email__icontains=search)  
+           )
+       
+       paginator = DefaultPagination()
+       
+       page = paginator.paginate_queryset(students, request)
+       
+       serializer = StudentSerializer(page, many=True)
+       
+       return paginator.get_paginated_response(serializer.data)
    
     def post(self, request):
        
@@ -31,7 +44,7 @@ class StudentsView(APIView):
    
 class StudentView(APIView):
     
-    #permission_classes = [isAdmin]
+    permission_classes = [isAdmin]
     
     def get(self, request, student_id):
         

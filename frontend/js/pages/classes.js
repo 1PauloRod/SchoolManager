@@ -1,5 +1,5 @@
-import { getStudents } from "../api/student.js";
-import { getTeachers } from "../api/teacher.js";
+import { getAllStudents } from "../api/student.js";
+import { getAllTeachers } from "../api/teacher.js";
 import {
     getClasses,
     getClassStudents,
@@ -20,27 +20,32 @@ import {
     openSelectModal
 } from "../utils.js";
 import { renderClassSchedule } from "./schedule.js";
+import { createPagedList, pagerFor, emptyMessage } from "../pagedList.js";
 
 // ------------------------------------------------------------
 // Lista de turmas
 // ------------------------------------------------------------
 
-export async function fetchClasses() {
-    try {
-        const classes = await getClasses();
-        renderClasses(classes);
-    } catch (err) {
-        console.error("Erro ao buscar turma: ", err);
-    }
-}
+const list = createPagedList({
+    getPage: getClasses,
+    render: renderClasses,
+    label: "turmas"
+});
 
-function renderClasses(classes) {
+export const fetchClasses  = list.load;     // fetchClasses(página?)
+export const searchClasses = list.search;   // searchClasses("termo")
+
+function renderClasses(data, state) {
+    const classes = data.results;
+
     container.innerHTML = "";
 
-    container.appendChild(pageHeader("Turmas"));
+    container.appendChild(pageHeader(`Turmas (${data.count})`));
 
     if (classes.length === 0) {
-        container.appendChild(emptyState("Nenhuma turma cadastrada."));
+        container.appendChild(emptyState(
+            emptyMessage(state, "Nenhuma turma encontrada para", "Nenhuma turma cadastrada.")
+        ));
         return;
     }
 
@@ -57,6 +62,9 @@ function renderClasses(classes) {
             )
         );
     });
+
+    const bar = pagerFor(data, state, fetchClasses);
+    if (bar) container.appendChild(bar);
 }
 
 // ------------------------------------------------------------
@@ -173,7 +181,7 @@ function renderClassStudents(classs, students) {
 
 async function openAddStudentModal(classs, studentsInClass) {
     try {
-        const allStudents = await getStudents();
+        const allStudents = await getAllStudents();
 
         // Só alunos que ainda não estão na turma
         const options = allStudents
@@ -204,7 +212,7 @@ async function openAddStudentModal(classs, studentsInClass) {
 
 async function openAddTeacherModal(classs, teachersInClass) {
     try {
-        const allTeachers = await getTeachers();
+        const allTeachers = await getAllTeachers();
 
         // Só professores que ainda não estão na turma
         const options = allTeachers

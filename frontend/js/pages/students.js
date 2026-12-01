@@ -15,28 +15,33 @@ import {
     joinMeta,
     renderForm
 } from "../utils.js";
+import { createPagedList, pagerFor, emptyMessage } from "../pagedList.js";
 
-export async function fetchStudents() {
-    try {
-        const students = await getStudents();
-        renderStudents(students);
-    } catch (err) {
-        console.error("Erro ao buscar estudantes: ", err);
-    }
-}
+const list = createPagedList({
+    getPage: getStudents,
+    render: renderStudents,
+    label: "estudantes"
+});
 
-function renderStudents(students) {
+export const fetchStudents  = list.load;     // fetchStudents(página?)
+export const searchStudents = list.search;   // searchStudents("termo")
+
+function renderStudents(data, state) {
+    const students = data.results;
+
     container.innerHTML = "";
 
     container.appendChild(
         pageHeader(
-            "Alunos",
+            `Alunos (${data.count})`,
             button("Matricular aluno", renderAddStudent, "primary")
         )
     );
 
     if (students.length === 0) {
-        container.appendChild(emptyState("Nenhum aluno cadastrado."));
+        container.appendChild(emptyState(
+            emptyMessage(state, "Nenhum aluno encontrado para", "Nenhum aluno cadastrado.")
+        ));
         return;
     }
 
@@ -61,6 +66,7 @@ function renderStudents(students) {
                 {
                     title: student.name,
                     meta: joinMeta(
+                        `#${student.id}`,
                         student.email,
                         student.class_name,
                         student.status
@@ -71,6 +77,10 @@ function renderStudents(students) {
             )
         );
     });
+
+    const bar = pagerFor(data, state, fetchStudents);
+
+    if (bar) container.appendChild(bar);
 }
 
 function renderAddStudent() {

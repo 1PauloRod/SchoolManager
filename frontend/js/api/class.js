@@ -1,5 +1,6 @@
 import { BASE_URL } from "../api/config.js";
 import { getAuthHeaders } from "../api/config.js";
+import { fetchPage, fetchAllPages } from "./pagination.js";
 
 
 export async function getLevelschool(){
@@ -16,18 +17,20 @@ export async function getLevelschool(){
     return response.json();
 }
 
-export async function getClasses(){
+// Uma página de turmas: { count, next, previous, results }
+// `search` filtra no backend (?search=...)
+export async function getClasses(page = 1, { search = "", pageSize } = {}){
 
-    const response = await fetch(`${BASE_URL}/classes/`, 
-        {
-            method: "GET", 
-            headers: getAuthHeaders()
-        }
-    )
+    const params = new URLSearchParams({ page });
+    if (search)   params.set("search", search);
+    if (pageSize) params.set("page_size", pageSize);
 
-     if (!response.ok) throw Error("Não foi possível buscar nível escolar.");
+    return fetchPage(`${BASE_URL}/classes/?${params}`, "Não foi possível buscar as turmas.");
+}
 
-    return response.json();
+// Todas as turmas (percorre todas as páginas).
+export async function getAllClasses(){
+    return fetchAllPages(`${BASE_URL}/classes/`, "Não foi possível buscar as turmas.");
 }
 
 export async function getClassStudents(class_id){

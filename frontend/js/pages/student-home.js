@@ -1,9 +1,9 @@
 // Home do aluno: mostra a turma, professores, disciplinas, grade e colegas.
 
-import { requireAuth, logout, getMyStudent, getMe } from "../api/auth.js";
+import { requireAuth, logout, getMyStudent } from "../api/auth.js";
 import { saveUser } from "../api/session.js";
 import {
-    getClasses,
+    getAllClasses,
     getClassStudents,
     getClassTeachers,
     getClassSubjects,
@@ -58,7 +58,7 @@ async function loadHome() {
 // Descobre a turma do aluno. O backend pode devolver o id em campos
 // diferentes, então tentamos alguns e, por fim, o nome da turma.
 async function findMyClass(student) {
-    const classes = await getClasses();
+    const classes = await getAllClasses();
 
     const id = student.class_id ?? student.school_class ?? student.classroom ?? student.class;
 
