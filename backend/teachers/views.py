@@ -1,16 +1,21 @@
 from rest_framework.response import Response 
 from rest_framework.views import APIView
-from accounts.permissions import isAdmin
+from accounts.permissions import isAdmin, isTeacher
 from .serializers import TeacherSerializer
 from rest_framework import status
 from .models import Teacher
 from .services import getTeacher, deleteTeacher
 from .pagination import DefaultPagination
 from django.db.models import Q
+from rest_framework.permissions import IsAuthenticated
 
 class TeachersView(APIView):
     
-    permission_classes = [isAdmin]
+    def get_permissions(self):
+        
+        if self.request.method == 'GET':
+            return [isTeacher()]
+        return [isAdmin]
     
     def get(self, request):
         
@@ -44,7 +49,11 @@ class TeachersView(APIView):
 
 class TeacherView(APIView):
     
-    permission_classes = [isAdmin]
+    def get_permissions(self):
+            
+            if self.request.method == 'GET':
+                return [isTeacher()]
+            return [isAdmin]
     
     def get(self, request, teacher_id):
         

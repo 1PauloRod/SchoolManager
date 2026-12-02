@@ -37,7 +37,10 @@ const MORNING_SLOTS = [
 // Monta a grade (usada no admin e na home do aluno)
 // ------------------------------------------------------------
 
-export function buildScheduleGrid(schedules) {
+export function buildScheduleGrid(
+    schedules,
+    describe = (schedule) => `Professor ${schedule.teacher_name}`
+) {
     const sorted = [...schedules].sort((a, b) => {
         if (a.weekday !== b.weekday) return a.weekday - b.weekday;
         return a.start_time.localeCompare(b.start_time);
@@ -68,7 +71,7 @@ export function buildScheduleGrid(schedules) {
             const info = el("div", "lesson-info");
             info.append(
                 el("p", "lesson-subject", schedule.subject_name),
-                el("p", "lesson-teacher", `Professor ${schedule.teacher_name}`)
+                el("p", "lesson-teacher", describe(schedule))
             );
 
             lesson.append(time, info);

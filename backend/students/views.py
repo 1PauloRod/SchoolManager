@@ -1,12 +1,13 @@
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework import status
-from accounts.permissions import isAdmin
+from accounts.permissions import isAdmin, isStudent
 from .serializers import StudentSerializer
 from .models import Student
 from .services import getStudent, deleteStudent
 from .pagination import DefaultPagination
 from django.db.models import Q
+from django.shortcuts import get_object_or_404
 
 class StudentsView(APIView):
     
@@ -77,5 +78,14 @@ class StudentView(APIView):
         
         
     
+class GetMyStudentView(APIView):
     
-
+    permission_classes = [isStudent]
+    
+    def get(self, request):
+        student = get_object_or_404(
+        Student.objects.select_related("student_id", "class_id"),
+        student_id=request.user,
+    )
+        serializer = StudentSerializer(student, context={"request": request})
+        return Response(serializer.data, status=status.HTTP_200_OK)

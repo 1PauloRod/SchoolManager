@@ -6,9 +6,9 @@ class isAdmin(BasePermission):
     
 class isTeacher(BasePermission):
     def has_permission(self, request, view):
-        return request.is_authenticated and request.user.role == 'teacher'
+        return request.user.is_authenticated and request.user.role == 'teacher'
     
 class isStudent(BasePermission):
     def has_permission(self, request, view):
-        return request.is_authenticated and request.user.role == 'student'
+        return request.user.is_authenticated and request.user.role == 'student'
  

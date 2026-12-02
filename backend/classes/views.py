@@ -1,7 +1,7 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
-from accounts.permissions import isAdmin 
+from accounts.permissions import isAdmin, isStudent 
 from .serializers import (ClassLevelSerializer, 
                         ClassSerializer, 
                         ClassSubjectSerializer,
@@ -127,7 +127,12 @@ class ClassDetailView(APIView):
     
 class StudentsRegisterClassView(APIView):
     
-    permission_classes = [isAdmin]
+    def get_permissions(self):
+        
+        if self.request.method == 'GET':
+            return [IsAuthenticated()]
+        
+        return [isAdmin()]
     
     def get(self, request, class_id):
         
@@ -177,7 +182,10 @@ class StudentsRegisterClassView(APIView):
            
 class TeachersRegisterClassView(APIView):
     
-    permission_classes = [isAdmin]
+    def get_permissions(self):
+        if self.request.method == 'GET':
+            return [IsAuthenticated()]
+        return [isAdmin()]
     
     def get(self, request, class_id):
         
@@ -226,7 +234,10 @@ class TeachersRegisterClassView(APIView):
 
 class SubjectsRegisterClassView(APIView):
     
-    permission_classes = [isAdmin]
+    def get_permissions(self):
+            if self.request.method == 'GET':
+                return [IsAuthenticated()]
+            return [isAdmin()]
     
     def get(self, request, class_id):
         
@@ -253,11 +264,14 @@ class SubjectsRegisterClassView(APIView):
         return Response(serializer.data, 
                         status=status.HTTP_201_CREATED)
      
-     
 
 class ClassScheduleView(APIView):
     
-    permission_classes = [isAdmin]
+    def get_permissions(self):
+        
+        if self.request.method == 'GET':
+            return [IsAuthenticated()]
+        return [isAdmin()]
     
     def get(self, request, class_id):
         
